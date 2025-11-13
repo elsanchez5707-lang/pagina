@@ -1,0 +1,289 @@
+<%- include('partials/header') %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para ti 💖</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* 🎀 Fondo general romántico */
+    body {
+      background: linear-gradient(135deg, #ff9ad5, #e890ff);
+      font-family: 'Poppins', sans-serif;
+      color: white;
+      text-align: center;
+      padding: 30px;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      text-shadow: 2px 2px 5px #b50071;
+    }
+
+    /* 💌 Carta digital */
+    .carta {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 25px;
+      margin-top: 30px;
+      border-radius: 20px;
+      width: 80%;
+      margin-left: auto;
+      margin-right: auto;
+      backdrop-filter: blur(10px);
+      font-size: 18px;
+      animation: fadeIn 2s ease-in-out;
+    }
+
+    /* ✍️ Animación tipo máquina de escribir */
+    .typewriter {
+      overflow: hidden;
+      border-right: 3px solid white;
+      white-space: nowrap;
+      margin: 0 auto;
+      animation: typing 4s steps(40, end), blink .6s infinite;
+    }
+
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+
+    @keyframes blink {
+      0% { border-color: white }
+      50% { border-color: transparent }
+      100% { border-color: white }
+    }
+
+    /* 💞 Corazones flotando */
+    .heart {
+      position: absolute;
+      color: #ff3c8b;
+      font-size: 25px;
+      animation: floatUp 6s infinite ease-in;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-400px) scale(1.6); opacity: 0; }
+    }
+
+    /* 💗 Botón romántico */
+    .btn-love {
+      margin-top: 30px;
+      padding: 15px 30px;
+      font-size: 18px;
+      background: #ff4fb8;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px #ff4fb8; }
+      50% { box-shadow: 0 0 25px #ff4fb8; }
+      100% { box-shadow: 0 0 10px #ff4fb8; }
+    }
+
+    /* 🌸 Galería “De mí para ti” */
+    .gallery-section {
+      margin-top: 60px;
+      text-align: center;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(255, 0, 150, 0.2);
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover {
+      transform: scale(1.05);
+    }
+
+    .gallery-content img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      filter: brightness(0.9);
+      transition: filter 0.4s ease;
+    }
+
+    .gallery-content:hover img {
+      filter: brightness(0.6);
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 182, 255, 0.8);
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 20px;
+      transition: opacity 0.4s ease;
+    }
+
+    .gallery-content:hover .overlay {
+      opacity: 1;
+    }
+
+    .message {
+      font-size: 1.2rem;
+      color: #6a0078;
+      font-weight: 600;
+      text-shadow: 1px 1px 2px #fff;
+      padding: 0 10px;
+    }
+
+    /* 🎶 Botón de música */
+    .music-control {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 22px;
+      color: #ff4fb8;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease;
+    }
+
+    .music-control:hover {
+      transform: scale(1.1);
+    }
+
+    /* 🌸 Pétalos */
+    .petal {
+      position: fixed;
+      top: -10px;
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle at 30% 30%, #ff9ce8, #ffb7f2 60%, transparent 80%);
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: fall 10s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Para Ti ❤️</h1>
+
+    <div class="carta">
+      <p class="typewriter">
+        Esto es para ti… una personita que llegó sin pedir permiso, pero que terminó quedándose donde más importa.
+      </p>
+    </div>
+
+    <button class="btn-love">Te amo 💖</button>
+
+    <!-- 🎶 Control de música -->
+    <button class="music-control" id="musicBtn">🎵</button>
+    <audio id="bgMusic" src="/assets/music/song.mp3" loop></audio>
+
+    <!-- 💌 Galería romántica -->
+    <section class="gallery-section">
+      <h2>De mí para ti 💌</h2>
+      <p>Pequeños recuerdos que guardan mil emociones 💕</p>
+
+      <div class="gallery">
+        <div class="gallery-item">
+          <div class="gallery-content">
+            <img src="/assets/img/3.jpeg" alt="Recuerdo 1">
+            <div class="overlay"><p class="message">Tu sonrisa ilumina mis días 💫</p></div>
+          </div>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-content">
+            <img src="/assets/img/2.jpeg" alt="Recuerdo 2">
+            <div class="overlay"><p class="message">El amor está en cada mirada 💞</p></div>
+          </div>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-content">
+            <img src="/assets/img/1.jpeg" alt="Recuerdo 3">
+            <div class="overlay"><p class="message">Contigo, todo tiene sentido 💖</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 💕 Corazones flotando -->
+  <script>
+    function crearCorazon() {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.bottom = "-20px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+    setInterval(crearCorazon, 600);
+  </script>
+
+  <!-- 🌸 Pétalos flotando -->
+  <script>
+    const numPetals = 25;
+    for(let i=0; i<numPetals; i++){
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+      document.body.appendChild(petal);
+      petal.style.left = `${Math.random() * 100}%`;
+      petal.style.animationDelay = `${Math.random() * 5}s`;
+    }
+  </script>
+
+  <!-- 🎶 Música -->
+  <script>
+    const musicBtn = document.getElementById("musicBtn");
+    const bgMusic = document.getElementById("bgMusic");
+    let playing = false;
+
+    musicBtn.addEventListener("click", () => {
+      if (playing) {
+        bgMusic.pause();
+        musicBtn.textContent = "🎵";
+      } else {
+        bgMusic.play();
+        musicBtn.textContent = "🔇";
+      }
+      playing = !playing;
+    });
+  </script>
+</body>
+</html>
+<%- include('partials/footer') %>

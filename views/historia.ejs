@@ -1,0 +1,204 @@
+<%- include('partials/header') %>
+<main class="container"><h2 class="title">Nuestra historia 💕</h2><p>Contenido romántico aquí.</p></main>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia</title>
+
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #ff79c6, #ffa4e2, #d8b4ff);
+            margin: 0;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.6rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 12px #ffb3e6;
+        }
+
+        /* CONTENEDOR GENERAL */
+        .timeline {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: auto;
+            padding: 20px 0;
+        }
+
+        /* LÍNEA CENTRAL */
+        .timeline::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(#ff4fa7, #ffa4e2, #d8b4ff);
+            transform: translateX(-50%);
+            border-radius: 10px;
+            box-shadow: 0 0 20px #ffaddd;
+        }
+
+        /* EVENTO */
+        .event {
+            position: relative;
+            width: 50%;
+            padding: 20px 30px;
+            box-sizing: border-box;
+        }
+
+        /* LADO IZQUIERDO */
+        .event.left {
+            left: 0;
+            text-align: right;
+        }
+
+        /* LADO DERECHO */
+        .event.right {
+            left: 50%;
+            text-align: left;
+        }
+
+        /* CAJA */
+        .event .content {
+            background: white;
+            color: #d63384;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px #ff8ad4;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        /* CORAZÓN EN LA LÍNEA */
+        .event::before {
+            content: "❤";
+            position: absolute;
+            top: 35px;
+            font-size: 28px;
+            color: #ff4fa7;
+            text-shadow: 0 0 10px #ffaddd;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        .event.left::before {
+            right: -20px;
+        }
+
+        .event.right::before {
+            left: -20px;
+        }
+
+        /* ANIMACIÓN AL ENTRAR */
+        .event.visible .content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ANIMACIÓN CORAZÓN */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.2); }
+            60% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .event {
+                width: 100%;
+                text-align: left !important;
+                left: 0 !important;
+                margin-bottom: 30px;
+            }
+
+            .event::before {
+                left: -20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>💖 Nuestra Historia 💖</h1>
+
+    <div class="timeline">
+
+        <!-- EVENTOS — Edita libremente -->
+
+        <div class="event left">
+            <div class="content">
+                <h2>✨ El día que nos conocimos</h2>
+                <p>Ese 30 de noviembre segun yo jsjsj, momento en el que apenas y nos vimos en un ensayo, sin saber que cambiaríamos nuestras vidas para siempre.</p>
+            </div>
+        </div>
+
+        <div class="event right">
+            <div class="content">
+                <h2>💗 Nuestro primer mensaje</h2>
+                <p>Puesss comenzamos con un simple “hola” que se convirtió en miles de palabras, risas y platicas hasta la madrugada.</p>
+            </div>
+        </div>
+
+        <div class="event left">
+            <div class="content">
+                <h2>💕 Nuestra primera date</h2>
+                <p>Los nervios al mil, las sonrisas, y ese sentimiento que se siente tan increíble, y muchisima pena jsjsj.</p>
+            </div>
+        </div>
+
+        <div class="event right">
+            <div class="content">
+                <h2>💞 El primer "te amo"</h2>
+                <p>Un momento que a lo mejor se considera sencillo, pero tan lleno de verdad, que aún hoy lo recuerdo con el corazón latiendo a gran velocidad.</p>
+            </div>
+        </div>
+
+        <div class="event left">
+            <div class="content">
+                <h2>💘 Nuestro primer beso</h2>
+                <p>El instante exacto en que supe que quería que siempre me llenaras de besos, que momento tan bonito.</p>
+            </div>
+        </div>
+
+        <div class="event right">
+            <div class="content">
+                <h2>💍 El futuro juntos</h2>
+                <p>No sé qué nos espera, pero si estoy seguro que quiero vivirlo todo contigo.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ANIMACIÓN AL HACER SCROLL — Revela cada evento
+        const events = document.querySelectorAll(".event");
+
+        function checkVisible() {
+            const trigger = window.innerHeight * 0.85;
+
+            events.forEach(e => {
+                const top = e.getBoundingClientRect().top;
+                if (top < trigger) e.classList.add("visible");
+            });
+        }
+
+        window.addEventListener("scroll", checkVisible);
+        window.addEventListener("load", checkVisible);
+    </script>
+
+</body>
+</html>
+
+<%- include('partials/footer') %>

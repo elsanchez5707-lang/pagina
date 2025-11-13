@@ -1,0 +1,292 @@
+<%- include('partials/header') %>
+<main class="container"><h2 class="title">¿De aquí a dónde? 💞</h2><p>Contenido romántico aquí.</p></main>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>¿De aquí a dónde? — Al infinito</title>
+
+
+<style>
+  /* Fondo y tipografía */
+  :root{
+    --pink:#ff79c6;
+    --lilac:#b892ff;
+    --text:#fff;
+    --glass: rgba(255,255,255,0.06);
+  }
+  html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:linear-gradient(180deg,#0b0020 0%, #1a0033 60%);color:var(--text);overflow:hidden;}
+
+  /* Contenedor central (texto + overlay) */
+  .stage{
+    position:relative;
+    height:100vh;
+    width:100vw;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:2;
+    pointer-events:none; /* no interfiera con canvas */
+  }
+
+  .panel{
+    pointer-events:auto;
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 26px 28px;
+    border-radius: 16px;
+    backdrop-filter: blur(6px) saturate(120%);
+    box-shadow: 0 8px 30px rgba(138, 43, 226, 0.12);
+    max-width: 920px;
+  }
+
+  h1{
+    margin:0 0 12px 0;
+    font-size: clamp(22px, 4vw, 40px);
+    color: var(--pink);
+    text-shadow: 0 6px 18px rgba(183,84,175,0.18);
+  }
+  p.lead{
+    margin:0;
+    font-size: clamp(14px, 1.6vw, 18px);
+    color: rgba(255,255,255,0.88);
+  }
+
+  /* botón (si quieres acciones) */
+  .cta{
+    margin-top:18px;
+    display:inline-block;
+    padding:10px 20px;
+    background: linear-gradient(90deg,var(--pink),var(--lilac));
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    cursor:pointer;
+    font-weight:600;
+    box-shadow: 0 10px 30px rgba(183,84,175,0.18);
+  }
+
+  /* Hearts floating container (absolute, pointer-events none) */
+  .hearts-wrap{ position: absolute; inset:0; pointer-events:none; z-index:3; }
+
+  /* small credit / hint */
+  .hint {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.75);
+    font-size:12px;
+    z-index:3;
+    backdrop-filter: blur(2px);
+    padding:6px 10px;
+    border-radius:999px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  }
+
+  /* make sure canvas sits below content */
+  canvas#starfield {
+    position: absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    z-index:1;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.02) 0%, rgba(10,2,20,0.6) 60%, #070012 100%);
+  }
+
+  /* Responsive tweaks */
+  @media (max-width:520px){
+    .panel{ padding:18px; margin: 0 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Canvas principal: renderiza las estrellas (túnel / warp) -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Contenido encima del canvas -->
+  <div class="stage" role="main" aria-labelledby="title">
+    <div class="panel" role="region" aria-label="Al infinito">
+      <h1 id="title">De aquí... hasta el infinito (y mucho más allá)</h1>
+      <p class="lead">Imagina todo lo que aún no hemos recorrido: cada estrella es un sueño, cada instante una promesa.</p>
+      <div>
+        <button class="cta" onclick="sparkHearts()">Enviar un latido 💜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corazones flotando (JS genera elementos aquí) -->
+  <div class="hearts-wrap" id="heartsWrap" aria-hidden="true"></div>
+
+  <div class="hint">Haz clic en "Enviar un latido" para lanzar corazones ✨</div>
+
+<script>
+/* ============================
+   Starfield (túnel infinito)
+   - Canvas 2D
+   - Partículas que se mueven hacia adelante (efecto warp)
+   - Comentarios para personalizar
+   ============================ */
+(function(){
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  let w = canvas.width = innerWidth;
+  let h = canvas.height = innerHeight;
+  const centerX = () => canvas.width / 2;
+  const centerY = () => canvas.height / 2;
+
+  // configuración: número de estrellas base (ajusta para rendimiento)
+  const STAR_COUNT = Math.floor((w*h) / 16000); // adaptativo al tamaño
+  const stars = [];
+
+  // crea una estrella con posiciones pseudo-3D (x,y,z)
+  function createStar(){
+    // posiciones iniciales en -width..width para x,y; z controla profundidad
+    return {
+      x: (Math.random() * 2 - 1) * w,
+      y: (Math.random() * 2 - 1) * h,
+      z: Math.random() * w,            // z ~ profundidad
+      pz: 0                            // z previa para trazo (tail)
+    };
+  }
+
+  // inicializar
+  for(let i=0;i<STAR_COUNT;i++) stars.push(createStar());
+
+  // velocidad base (puedes animar esta para acelerar)
+  let speed = Math.max(2, Math.min(14, (w+h)/700)); // escala con pantalla
+
+  // redimensionar canvas
+  window.addEventListener('resize', ()=>{
+    w = canvas.width = innerWidth;
+    h = canvas.height = innerHeight;
+  });
+
+  function render(){
+    // desenfoque suave de fondo (crea sensación de profundidad)
+    ctx.fillStyle = "rgba(4,2,10,0.35)";
+    ctx.fillRect(0,0,w,h);
+
+    // efecto glow central (sutil)
+    const grd = ctx.createRadialGradient(centerX(), centerY(), 10, centerX(), centerY(), Math.max(w,h)/1.2);
+    grd.addColorStop(0, 'rgba(255,140,200,0.06)');
+    grd.addColorStop(0.5, 'rgba(140,80,255,0.02)');
+    grd.addColorStop(1, 'rgba(10,2,20,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,w,h);
+
+    // dibujar estrellas
+    for(let s of stars){
+      // velocidad dependiente de z (las cercanas avanzan más rápido)
+      s.z -= speed;
+      if(s.z <= 1){
+        // reiniciar estrella desde profundidad máxima
+        s.x = (Math.random() * 2 - 1) * w;
+        s.y = (Math.random() * 2 - 1) * h;
+        s.z = Math.max(w,h);
+        s.pz = s.z;
+      }
+
+      // projeción 3D -> 2D (simple)
+      const px = (s.x / s.z) * centerX() + centerX();
+      const py = (s.y / s.z) * centerY() + centerY();
+
+      // tamaño y brillo según cercanía
+      const r = Math.max(0.2, (1 - s.z / Math.max(w,h)) * 3.5);
+      const alpha = Math.min(1, (1 - s.z / Math.max(w,h)) + 0.2);
+
+      // cola de la estrella (línea que muestra movimiento)
+      const prevPx = (s.x / s.pz) * centerX() + centerX();
+      const prevPy = (s.y / s.pz) * centerY() + centerY();
+
+      ctx.beginPath();
+      ctx.strokeStyle = `rgba(255,${120 + Math.floor(135 * (1-alpha))},${200},${alpha})`; // tonalidad rosada-lila
+      ctx.lineWidth = r;
+      ctx.moveTo(prevPx, prevPy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      // punto brillante
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(255,${150 + Math.floor(100 * (1-alpha))},${220},${alpha})`;
+      ctx.arc(px, py, r*0.9, 0, Math.PI*2);
+      ctx.fill();
+
+      s.pz = s.z; // actualizar z previa
+    }
+
+    window.requestAnimationFrame(render);
+  }
+
+  // Inicia render
+  render();
+
+  // Exponer control de velocidad global (por si quieres un botón que acelere hacia el infinito)
+  window._starfield = {
+    accelerate: (v=6, ms=1000) => {
+      const initial = speed;
+      const target = Math.min(60, speed + v);
+      const start = performance.now();
+      function tick(now){
+        const t = Math.min(1, (now - start) / ms);
+        speed = initial + (target - initial) * t;
+        if(t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    },
+    setSpeed: s => speed = s
+  };
+})();
+
+/* ============================
+   Corazones como partículas (cuando se presiona el CTA)
+   - función sparkHearts() llamada desde botón
+   ============================ */
+function sparkHearts(count = 12){
+  const wrap = document.getElementById('heartsWrap');
+  for(let i=0;i<count;i++){
+    const d = document.createElement('div');
+    d.className = 'spark-heart';
+    d.textContent = ['❤','💜','💗'][Math.floor(Math.random()*3)];
+    // posición aleatoria cerca del centro
+    d.style.left = (45 + (Math.random()-0.5)*12) + 'vw';
+    d.style.bottom = '-5vh';
+    d.style.fontSize = (12 + Math.random()*26) + 'px';
+    d.style.opacity = Math.random()*0.9 + 0.2;
+    // style anim
+    d.style.position = 'absolute';
+    d.style.zIndex = 4;
+    // randomize animation duration & horizontal drift
+    const dur = 3000 + Math.random()*2600;
+    const drift = (Math.random()-0.5) * 40; // vw drift
+    d.animate([
+      { transform: `translateY(0) translateX(0) scale(0.6)`, opacity: 1 },
+      { transform: `translateY(-70vh) translateX(${drift}vw) scale(1.2)`, opacity: 0.02 }
+    ], {
+      duration: dur,
+      easing: 'cubic-bezier(.22,.9,.3,1)'
+    });
+    wrap.appendChild(d);
+    // cleanup after animation
+    setTimeout(()=> d.remove(), dur + 200);
+  }
+
+  // pequeña ráfaga de aceleración visual: acelera las estrellas
+  if(window._starfield) window._starfield.accelerate(18, 600);
+}
+
+/* Accessibility note: allow keyboard trigger with Enter on CTA */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const cta = document.querySelector('.cta');
+  if(cta) cta.addEventListener('keydown', (ev)=> { if(ev.key === 'Enter') sparkHearts(); });
+});
+</script>
+
+</body>
+</html>
+
+<%- include('partials/footer') %>
